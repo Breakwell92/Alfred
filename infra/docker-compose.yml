@@ -115,6 +115,10 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       LITELLM_LOCAL_ROUTER_MODEL: ${LITELLM_LOCAL_ROUTER_MODEL:-}
       LITELLM_LOCAL_MAIN_MODEL: ${LITELLM_LOCAL_MAIN_MODEL:-}
+      # Ollama each local alias calls; empty = the compose `ollama` service.
+      LITELLM_LOCAL_ROUTER_API_BASE: ${LITELLM_LOCAL_ROUTER_API_BASE:-}
+      LITELLM_LOCAL_MAIN_API_BASE: ${LITELLM_LOCAL_MAIN_API_BASE:-}
+      LITELLM_LOCAL_MAIN_REASONING_EFFORT: ${LITELLM_LOCAL_MAIN_REASONING_EFFORT:-}
       LITELLM_EVAL_CANDIDATE_MODEL: ${LITELLM_EVAL_CANDIDATE_MODEL:-}
       LITELLM_CLOUD_CLAUDE_MODEL: ${LITELLM_CLOUD_CLAUDE_MODEL:-}
       LITELLM_CLOUD_GPT_MODEL: ${LITELLM_CLOUD_GPT_MODEL:-}
@@ -122,6 +126,9 @@ services:
       # PEM certs in infra/certs/ are added to LiteLLM's CA bundle (hosts whose HTTPS is
       # intercepted, e.g. by antivirus web scanning). Empty directory = default bundle only.
       EXTRA_CA_DIR: /usr/local/share/alfred-certs
+    extra_hosts:
+      # Lets LITELLM_LOCAL_*_API_BASE reach an Ollama running natively on the host (Linux too).
+      - "host.docker.internal:host-gateway"
     ports:
       # Loopback by default; set LITELLM_BIND_ADDRESS to the Tailscale IP to reach it remotely.
       - "${LITELLM_BIND_ADDRESS:-127.0.0.1}:${LITELLM_PORT:-4000}:4000"

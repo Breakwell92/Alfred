@@ -7,10 +7,12 @@
 
 model_list:
   # --- Local (Ollama, same compose network) -----------------------------------------
+  # api_base defaults to the compose Ollama; set LITELLM_LOCAL_*_API_BASE to
+  # http://host.docker.internal:11434 to use an Ollama installed natively on the host.
   - model_name: local-router
     litellm_params:
       model: ollama_chat/${LITELLM_LOCAL_ROUTER_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
-      api_base: http://ollama:11434
+      api_base: ${LITELLM_LOCAL_ROUTER_API_BASE:-http://ollama:11434}
       # Local calls cost nothing; spend logs still record tokens.
       input_cost_per_token: 0
       output_cost_per_token: 0
@@ -18,7 +20,9 @@ model_list:
   - model_name: local-main
     litellm_params:
       model: ollama_chat/${LITELLM_LOCAL_MAIN_MODEL:-gpt-oss:20b}
-      api_base: http://ollama:11434
+      api_base: ${LITELLM_LOCAL_MAIN_API_BASE:-http://ollama:11434}
+      # Thinking for models that support it: none (off, fastest for voice) | low | medium | high.
+      reasoning_effort: ${LITELLM_LOCAL_MAIN_REASONING_EFFORT:-medium}
       input_cost_per_token: 0
       output_cost_per_token: 0
 

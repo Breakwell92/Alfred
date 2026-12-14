@@ -104,6 +104,8 @@ agent = Agent(model=model, tools=[...])
 3. A new alias also goes in `ModelAlias` in `server/alfred_server/models/gateway.py` (`tests/test_litellm_config.py` checks they match). Pointing an existing alias at another model needs no code change: set its `LITELLM_*_MODEL` variable, e.g. `LITELLM_CLOUD_CLAUDE_MODEL=claude-opus-5-5`.
 4. Run `docker compose up -d litellm` and check `/v1/models`.
 
+**Use a model from a native (host) Ollama:** the local aliases call the compose `ollama` service by default. To point one at an Ollama installed directly on the host (for a model too big to copy into the `ollama-models` volume), set `LITELLM_LOCAL_MAIN_API_BASE=http://host.docker.internal:11434` (or `LITELLM_LOCAL_ROUTER_API_BASE`) plus the model tag, then `docker compose up -d litellm`. The host Ollama isn't managed by compose: if it isn't running, `local-main` calls fail. Two Ollama processes don't share VRAM accounting, so watch `nvidia-smi`. For thinking models, `LITELLM_LOCAL_MAIN_REASONING_EFFORT=none` turns thinking off (default `medium`); leaving it on adds seconds of hidden reasoning to every spoken reply.
+
 Costs come from the price table shipped in the pinned image (`LITELLM_LOCAL_MODEL_COST_MAP=True`). A model missing from it is logged with spend 0: add `input_cost_per_token` / `output_cost_per_token` under its `litellm_params`.
 
 ## GPU and VRAM
@@ -150,6 +152,7 @@ All documented in `infra/.env.example`. Compose reads `infra/.env`; the server r
 | `LITELLM_DB` | compose | Database LiteLLM uses in the compose Postgres (default `litellm`). |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | compose (LiteLLM) | Cloud keys; empty disables the alias. |
 | `LITELLM_LOCAL_ROUTER_MODEL`, `LITELLM_LOCAL_MAIN_MODEL`, `LITELLM_CLOUD_{CLAUDE,GPT,GEMINI}_MODEL` | compose (LiteLLM) | Optional: what each alias points at. |
+| `LITELLM_LOCAL_{ROUTER,MAIN}_API_BASE`, `LITELLM_LOCAL_MAIN_REASONING_EFFORT` | compose (LiteLLM) | Optional: which Ollama a local alias calls (default the compose service), and local-main's thinking level. |
 | `ALFRED_LITELLM_BASE_URL` | server | LiteLLM proxy URL; must match `LITELLM_BIND_ADDRESS` and `LITELLM_PORT`. |
 | `ALFRED_LITELLM_API_KEY` | server | Key the server sends to the proxy (the master key or a virtual key). The budget service also uses it for `GET /model/info` (prices). |
 | `ALFRED_LITELLM_DATABASE_URL` | server | Optional: LiteLLM's database, for spend logs. Default: `ALFRED_DATABASE_URL` with database `litellm`; set it if you change `LITELLM_DB`. |
